@@ -1,4 +1,8 @@
 name: Keep Supabase awake
+# Supabase free projects pause after ~7 days without activity. This sends one
+# request a day that goes all the way to Postgres. The anon key may not read
+# any table (by design), so Postgres answers "permission denied" (code 42501):
+# that answer proves the database itself ran the request, which counts as activity.
 on:
   schedule:
     - cron: "17 3 * * *"   # daily 03:17 UTC
@@ -11,8 +15,11 @@ jobs:
         env:
           KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" \
+          test -n "$KEY" || { echo "SUPABASE_ANON_KEY secret is not set"; exit 1; }
+          body=$(curl -s -w "\n%{http_code}" \
             "https://sykygubwqnefoxjmkovy.supabase.co/rest/v1/profiles?select=id&limit=1" \
-            -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
-          echo "HTTP $code"
-          test "$code" = "200"
+            -H "apikey: $KEY")
+          code=$(echo "$body" | tail -n1)
+          echo "HTTP $code: $(echo "$body" | head -n1)"
+          # 200 = readable; 401 with Postgres code 42501 = database answered.
+          test "$code" = "200" || echo "$body" | grep -q '"code":"42501"'
