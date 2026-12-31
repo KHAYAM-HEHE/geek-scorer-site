@@ -4,14 +4,15 @@
   <base href="/">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-  <meta name="description" content="Geek Scorer: live trivia duels in 31 topics. Climb ranked ladders, train daily and beat your friends.">
+  <meta name="description" content="Geek Scorer: live trivia duels in 44 topics. Climb ranked ladders, train daily and beat your friends.">
   <meta name="theme-color" content="#0b0a10">
   <meta name="color-scheme" content="dark light">
   <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Geek Scorer">
   <meta name="google-adsense-account" content="ca-pub-8274108592284027">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
   <link rel="preload" href="splash-logo.png" as="image">
@@ -31,12 +32,18 @@
     })();
 
     // ---- Ads (Google AdSense) ----------------------------------------------
-    // Fill in the slot ids of the two display ad units from AdSense
-    // (Ads > By ad unit > Display ads). Empty = no ad space is reserved.
+    // Slot ids of the two display ad units in AdSense ("Geek Scorer web side"
+    // and "Geek Scorer web banner"). Empty = no ad space is reserved.
     window.NA_ADS = {
       client: 'ca-pub-8274108592284027',
-      railSlot: '',   // vertical unit beside the app on wide screens
-      bannerSlot: '', // horizontal unit above the app on phones/tablets
+      railSlot: '7185883388',   // vertical unit beside the app on wide screens
+      bannerSlot: '5872801719', // horizontal unit above the app on phones/tablets
+    };
+
+    // Called from Flutter when the player's age group is known. Ads are only
+    // personalised for players who said they are adults (from their next visit).
+    window.naSetAdult = function (adult) {
+      try { localStorage.setItem('na_adult', adult ? '1' : '0'); } catch (e) {}
     };
 
     // Called from Flutter whenever the theme changes.
@@ -65,7 +72,9 @@
       background: var(--bg); color: var(--fg);
       overscroll-behavior: none; -webkit-tap-highlight-color: transparent;
     }
-    body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+    body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; box-sizing: border-box;
+      /* Keep clear of the notch and home bar when opened from an iPhone home screen. */
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 
     /* Layout: [rail ad] [app] [rail ad] on wide screens, [banner] / [app] below. */
     #top-ad { display: none; flex: none; justify-content: center; align-items: center; padding: 6px 0 4px; }
@@ -77,6 +86,15 @@
     /* An ad that AdSense could not fill gives its space back to the app. */
     .rail:has(ins[data-ad-status="unfilled"]), #top-ad:has(ins[data-ad-status="unfilled"]) { display: none !important; }
     body.ad-preview ins { outline: 1px dashed var(--muted); background: rgba(127,127,127,.08); }
+
+    /* "Add to Home Screen" tip for iPhone and iPad browsers. */
+    #install-tip { flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 6px 10px 14px;
+      border-top: 1px solid color-mix(in srgb, var(--muted) 35%, transparent);
+      font: 14px/1.35 system-ui, sans-serif; color: var(--fg); }
+    #install-tip[hidden] { display: none; }
+    #install-tip img { width: 40px; height: 40px; border-radius: 9px; flex: none; }
+    #install-tip p { margin: 0; flex: 1; }
+    #install-tip button { flex: none; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); font-size: 22px; }
 
     /* Loading splash (mirrors the in-app splash). */
     #splash {
@@ -125,6 +143,11 @@
     <main id="app"></main>
     <aside class="rail" id="rail-right"></aside>
   </div>
+  <div id="install-tip" hidden>
+    <img src="icons/apple-touch-icon.png" alt="">
+    <p></p>
+    <button type="button" aria-label="Close">&times;</button>
+  </div>
 
   <script>
     // Remove the splash once Flutter has drawn its first frame.
@@ -166,8 +189,20 @@
       }
       if (preview) { document.body.classList.add('ad-preview'); return; }
 
+      // Give the space back if no ad has arrived (offline, blocked, or the site
+      // is not approved in AdSense yet).
+      function giveBack() {
+        if (!document.querySelector('ins[data-ad-status="filled"]')) document.body.classList.remove('ads-rail', 'ads-banner');
+      }
+      var adult = false;
+      try { adult = localStorage.getItem('na_adult') === '1'; } catch (e) {}
+      window.adsbygoogle = window.adsbygoogle || [];
+      if (!adult) window.adsbygoogle.requestNonPersonalizedAds = 1;
+
       var s = document.createElement('script');
       s.async = true;
+      s.onerror = giveBack;
+      setTimeout(giveBack, 7000);
       s.crossOrigin = 'anonymous';
       s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + cfg.client;
       s.onload = function () {
@@ -176,6 +211,52 @@
         });
       };
       document.head.appendChild(s);
+    })();
+  </script>
+  <script>
+    // Offline support and quick starts from the home screen.
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+      // First visit: fetch what was loaded before the worker started, so the
+      // very next launch already works offline.
+      navigator.serviceWorker.addEventListener('message', function (e) {
+        if (e.data !== 'na-warm') return;
+        fetch('/').catch(function () {});
+        performance.getEntriesByType('resource').forEach(function (r) {
+          if (r.name.indexOf(location.origin + '/') === 0) fetch(r.name).catch(function () {});
+        });
+      });
+    }
+
+    // iPhone and iPad have no install button, so explain it once the game has
+    // loaded. Never shown inside the installed app, or for 30 days after closing.
+    (function () {
+      var ua = navigator.userAgent;
+      var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      var installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+      var closed = 0;
+      try { closed = +localStorage.getItem('na_tip') || 0; } catch (e) {}
+      if (!ios || installed || Date.now() - closed < 30 * 864e5) return;
+      var text = {
+        en: 'Play from your Home Screen: tap Share, then \u201cAdd to Home Screen\u201d.',
+        de: 'Vom Home-Bildschirm spielen: Tippe auf Teilen, dann auf \u201eZum Home-Bildschirm\u201c.',
+        fr: 'Jouez depuis l\u2019\u00e9cran d\u2019accueil\u00a0: touchez Partager, puis \u00ab\u00a0Sur l\u2019\u00e9cran d\u2019accueil\u00a0\u00bb.',
+        nl: 'Speel vanaf je beginscherm: tik op Deel en dan op \u2018Zet op beginscherm\u2019.',
+        es: 'Juega desde la pantalla de inicio: toca Compartir y luego \u00abA\u00f1adir a pantalla de inicio\u00bb.',
+        it: 'Gioca dalla schermata Home: tocca Condividi, poi \u201cAggiungi alla schermata Home\u201d.',
+        sv: 'Spela fr\u00e5n hemsk\u00e4rmen: tryck p\u00e5 Dela och sedan \u201dL\u00e4gg till p\u00e5 hemsk\u00e4rmen\u201d.',
+        da: 'Spil fra hjemmesk\u00e6rmen: tryk p\u00e5 Del og derefter \u201dF\u00f8j til hjemmesk\u00e6rm\u201d.',
+        no: 'Spill fra Hjem-skjermen: trykk p\u00e5 Del og deretter \u00abLegg til p\u00e5 Hjem-skjerm\u00bb.'
+      };
+      var lang = (navigator.language || 'en').slice(0, 2).toLowerCase();
+      if (lang === 'nb' || lang === 'nn') lang = 'no';
+      var tip = document.getElementById('install-tip');
+      tip.querySelector('p').textContent = text[lang] || text.en;
+      tip.querySelector('button').onclick = function () {
+        tip.hidden = true;
+        try { localStorage.setItem('na_tip', Date.now()); } catch (e) {}
+      };
+      window.addEventListener('flutter-first-frame', function () { tip.hidden = false; });
     })();
   </script>
   <script src="flutter_bootstrap.js" async></script>

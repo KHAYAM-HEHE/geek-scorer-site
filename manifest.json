@@ -1,11 +1,18 @@
 {
-    "name": "Geek Scorer",
+    "id": "/",
+    "name": "Geek Scorer: Trivia Quiz Duels",
     "short_name": "Geek Scorer",
-    "start_url": ".",
+    "lang": "en",
+    "start_url": "/",
+    "scope": "/",
     "display": "standalone",
-    "background_color": "#090C0A",
-    "theme_color": "#090C0A",
-    "description": "Live trivia duels in 31 topics. Climb ranked ladders, train daily, beat friends.",
+    "background_color": "#0b0a10",
+    "theme_color": "#0b0a10",
+    "description": "Live trivia duels in 44 topics. Climb ranked ladders, train daily and beat your friends.",
+    "categories": [
+        "games",
+        "education"
+    ],
     "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
