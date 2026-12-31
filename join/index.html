@@ -32,7 +32,7 @@
   var key = (new URLSearchParams(location.search).get('c') || '').toLowerCase();
   if (/^[a-z0-9_]{3,24}(\.[a-z0-9]{1,20})?$/.test(key)) {
     var web = '/?c=' + key;
-    document.getElementById('name').textContent = 'herds/' + key.split('.')[0];
+    document.getElementById('name').textContent = 'herd/' + key.split('.')[0];
     document.getElementById('web').href = web;
     // Only Android has a store app: iPhones and computers go straight to the web version.
     if (!/Android/i.test(navigator.userAgent)) location.replace(web);

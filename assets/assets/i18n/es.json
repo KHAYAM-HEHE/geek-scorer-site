@@ -1029,5 +1029,7 @@
 "You have too many open requests. Wait for some answers first.": "Tienes demasiadas solicitudes abiertas. Espera antes algunas respuestas.",
 "This post is no longer there.": "Esta publicación ya no está.",
 "Paid herds aren’t open yet.": "Las manadas de pago aún no están disponibles.",
-"Someone paid to join in the last 30 days, so this herd can’t be deleted yet.": "Alguien ha pagado por entrar en los últimos 30 días, así que esta manada aún no se puede eliminar."
+"Someone paid to join in the last 30 days, so this herd can’t be deleted yet.": "Alguien ha pagado por entrar en los últimos 30 días, así que esta manada aún no se puede eliminar.",
+"1 player is waiting for an opponent": "1 jugador espera rival",
+"{a} players are waiting for an opponent": "{a} jugadores esperan rival"
 }

@@ -1029,5 +1029,7 @@
 "You have too many open requests. Wait for some answers first.": "Je hebt te veel open verzoeken. Wacht eerst op een paar antwoorden.",
 "This post is no longer there.": "Dit bericht bestaat niet meer.",
 "Paid herds aren’t open yet.": "Betaalde kuddes zijn er nog niet.",
-"Someone paid to join in the last 30 days, so this herd can’t be deleted yet.": "Iemand heeft de afgelopen 30 dagen betaald om mee te doen. Deze kudde kan nog niet worden verwijderd."
+"Someone paid to join in the last 30 days, so this herd can’t be deleted yet.": "Iemand heeft de afgelopen 30 dagen betaald om mee te doen. Deze kudde kan nog niet worden verwijderd.",
+"1 player is waiting for an opponent": "1 speler wacht op een tegenstander",
+"{a} players are waiting for an opponent": "{a} spelers wachten op een tegenstander"
 }

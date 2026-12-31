@@ -1029,5 +1029,7 @@
 "You have too many open requests. Wait for some answers first.": "Du hast zu viele offene Anfragen. Warte erst ein paar Antworten ab.",
 "This post is no longer there.": "Diesen Beitrag gibt es nicht mehr.",
 "Paid herds aren’t open yet.": "Bezahlte Herden gibt es noch nicht.",
-"Someone paid to join in the last 30 days, so this herd can’t be deleted yet.": "In den letzten 30 Tagen hat jemand für den Beitritt bezahlt. Die Herde kann noch nicht gelöscht werden."
+"Someone paid to join in the last 30 days, so this herd can’t be deleted yet.": "In den letzten 30 Tagen hat jemand für den Beitritt bezahlt. Die Herde kann noch nicht gelöscht werden.",
+"1 player is waiting for an opponent": "1 Spieler wartet auf einen Gegner",
+"{a} players are waiting for an opponent": "{a} Spieler warten auf einen Gegner"
 }

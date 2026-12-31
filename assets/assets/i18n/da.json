@@ -1029,5 +1029,7 @@
 "You have too many open requests. Wait for some answers first.": "Du har for mange åbne anmodninger. Vent på nogle svar først.",
 "This post is no longer there.": "Opslaget findes ikke længere.",
 "Paid herds aren’t open yet.": "Betalte flokke er ikke åbne endnu.",
-"Someone paid to join in the last 30 days, so this herd can’t be deleted yet.": "Nogen har betalt for at være med inden for de sidste 30 dage, så flokken kan ikke slettes endnu."
+"Someone paid to join in the last 30 days, so this herd can’t be deleted yet.": "Nogen har betalt for at være med inden for de sidste 30 dage, så flokken kan ikke slettes endnu.",
+"1 player is waiting for an opponent": "1 spiller venter på en modstander",
+"{a} players are waiting for an opponent": "{a} spillere venter på en modstander"
 }
