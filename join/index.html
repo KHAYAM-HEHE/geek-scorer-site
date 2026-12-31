@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Join a community on Geek Scorer</title>
+<meta property="og:title" content="Join us on Geek Scorer">
+<meta property="og:description" content="Live quiz duels against the members of this community. Free to play.">
+<meta property="og:image" content="https://geekscorer.khadimsoft.tech/icons/Icon-512.png">
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0a10;color:#f3f0fa;font:16px/1.5 system-ui,sans-serif}
+  main{max-width:360px;padding:24px;text-align:center}
+  img{width:84px;border-radius:20px}
+  h1{font-size:26px;margin:18px 0 6px;overflow-wrap:anywhere}
+  p{color:#b6b0c6;margin:0 0 22px}
+  a{display:block;padding:15px;border-radius:14px;font-weight:700;text-decoration:none;margin-top:12px}
+  .main{background:#a78bfa;color:#17102b}.other{border:1px solid #3a3450;color:#f3f0fa}
+  small{display:block;margin-top:20px;color:#8f89a1}
+</style>
+</head>
+<body>
+<main>
+  <img src="../icons/Icon-192.png" alt="">
+  <h1 id="name">Geek Scorer communities</h1>
+  <p>Play live quiz duels against the members of this community. Free to play.</p>
+  <a class="main" id="app" href="https://play.google.com/store/apps/details?id=tech.khadimsoft.geekscorer">Get the Android app</a>
+  <a class="other" id="web" href="/">Play in the browser</a>
+  <small>Installing the app? Open this link again afterwards and it takes you straight in.</small>
+</main>
+<script>
+  var key = (new URLSearchParams(location.search).get('c') || '').toLowerCase();
+  if (/^[a-z0-9_]{3,24}(\.[a-z0-9]{1,20})?$/.test(key)) {
+    var web = '/?c=' + key;
+    document.getElementById('name').textContent = 'geeks/' + key.split('.')[0];
+    document.getElementById('web').href = web;
+    // Only Android has a store app: iPhones and computers go straight to the web version.
+    if (!/Android/i.test(navigator.userAgent)) location.replace(web);
+  }
+</script>
+</body>
+</html>

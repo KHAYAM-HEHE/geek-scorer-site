@@ -1,0 +1,13 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "tech.khadimsoft.geekscorer",
+    "sha256_cert_fingerprints": [
+      "31:54:6E:BA:A0:CA:02:7D:35:AC:BB:F0:91:4A:E0:BB:2B:4A:F1:11:73:02:3F:70:9F:77:D4:A3:D9:E0:8A:27",
+      "C9:E9:3E:C7:C1:D3:3E:92:2B:A6:FD:40:DB:40:AC:95:48:92:15:10:F7:D5:1F:AC:E3:44:E9:ED:9A:B8:31:C2",
+      "3C:DE:90:C2:8D:AB:EF:2A:68:9B:07:8C:9A:2C:96:0D:13:7B:E5:08:AD:C4:B9:12:D9:75:A0:59:B1:65:96:4C",
+      "CE:FA:E0:9E:3F:A2:2B:36:85:26:E1:33:0F:DB:8B:61:96:F4:07:F5:9E:54:99:16:22:AC:D6:64:B3:83:20:4D"
+    ]
+  }
+}]
