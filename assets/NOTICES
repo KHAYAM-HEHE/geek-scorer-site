@@ -11445,6 +11445,10 @@ google_mobile_ads
 google_sign_in_android
 google_sign_in_ios
 google_sign_in_web
+in_app_purchase
+in_app_purchase_android
+in_app_purchase_platform_interface
+in_app_purchase_storekit
 path_provider_linux
 path_provider_platform_interface
 shared_preferences
