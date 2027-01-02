@@ -31,7 +31,7 @@
       if (!dark) d.classList.add('light');
     })();
 
-    // ---- Ads (Google AdSense) ----------------------------------------------
+    // ---- Ads (Google AdSense, or Adsterra if Google has none) --
     // Slot ids of the two display ad units in AdSense ("Geek Scorer web side"
     // and "Geek Scorer web banner"). Empty = no ad space is reserved.
     window.NA_ADS = {
@@ -189,13 +189,31 @@
       }
       if (preview) { document.body.classList.add('ad-preview'); return; }
 
-      // Give the space back if no ad has arrived (offline, blocked, or the site
-      // is not approved in AdSense yet).
-      function giveBack() {
-        if (!document.querySelector('ins[data-ad-status="filled"]')) document.body.classList.remove('ads-rail', 'ads-banner');
-      }
-      var adult = false;
+      var adult = false, zone = '', settled = false;
       try { adult = localStorage.getItem('na_adult') === '1'; } catch (e) {}
+      try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      // Europe needs a consent message first, and we only have Google's.
+      var europe = !zone || /^(Europe|Arctic)\/|^(Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe)|Asia\/(Nicosia|Famagusta)|Africa\/Ceuta)$/.test(zone);
+
+      // No Google ad (offline, blocked, or the site is not approved in AdSense
+      // yet): show an Adsterra banner to adults, or give the space back.
+      function giveBack() {
+        if (settled || document.querySelector('ins[data-ad-status="filled"]')) return;
+        settled = true;
+        if (!adult || europe || !navigator.onLine) { document.body.classList.remove('ads-rail', 'ads-banner'); return; }
+        document.querySelectorAll('.rail > ins, #top-ad > ins').forEach(function (ins) {
+          var f = document.createElement('iframe'), size = useRail ? [160, 600] : w >= 760 ? [728, 90] : [320, 50];
+          f.width = size[0]; f.height = size[1];
+          f.title = 'Advertisement';
+          f.style.border = '0';
+          f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+          f.src = 'https://khadimsoft.tech/geekscorer-ad.html#' + size.join('x'); // another address, so it cannot reach the sign-in kept here
+          ins.replaceWith(f);
+          window.addEventListener('message', function (e) {
+            if (e.source === f.contentWindow && e.data === 'na-ad-empty') f.parentNode.style.display = 'none';
+          });
+        });
+      }
       window.adsbygoogle = window.adsbygoogle || [];
       if (!adult) window.adsbygoogle.requestNonPersonalizedAds = 1;
 
